@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calorie Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-primary: #f8f9fb;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #f1f3f7;
+      --bg-hover: #e8ebf0;
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #9ca3af;
+      --border-color: #e5e7eb;
+      --accent: #22c55e;
+      --accent-soft: #dcfce7;
+      --accent-hover: #16a34a;
+      --danger: #ef4444;
+      --danger-soft: #fef2f2;
+      --danger-hover: #dc2626;
+      --warning: #f59e0b;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 2px 8px rgba(0,0,0,0.06);
+      --shadow-lg: 0 8px 24px rgba(0,0,0,0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --radius-xs: 6px;
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #09090b;
+      --bg-secondary: #18181b;
+      --bg-tertiary: #27272a;
+      --bg-hover: #3f3f46;
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --border-color: #27272a;
+      --accent-soft: #14532d;
+      --danger-soft: #450a0a;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.2);
+      --shadow-md: 0 2px 8px rgba(0,0,0,0.3);
+      --shadow-lg: 0 8px 24px rgba(0,0,0,0.4);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      transition: background 0.3s, color 0.3s;
+      line-height: 1.5;
+    }
+
+    /* Layout */
+    .app {
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .header {
+      max-width: 1200px;
+      margin: 0 auto 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .main {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 900px) {
+      .main {
+        grid-template-columns: 380px 1fr;
+        align-items: start;
+      }
+
+      .left-column {
+        position: sticky;
+        top: 24px;
+      }
+    }
+
+    @media (min-width: 1100px) {
+      .main {
+        grid-template-columns: 420px 1fr;
+      }
+    }
+
+    .left-column,
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Logo */
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 42px;
+      height: 42px;
+      background: var(--accent);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    .logo-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .theme-toggle {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 1.125rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      color: var(--text-secondary);
+    }
+
+    .theme-toggle:hover {
+      background: var(--bg-tertiary);
+      border-color: var(--text-muted);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius);
+      padding: 24px;
+      border: 1px solid var(--border-color);
+      transition: box-shadow 0.2s;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Progress Ring Section */
+    .progress-card {
+      text-align: center;
+      padding: 32px 24px;
+    }
+
+    .progress-ring-container {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      margin: 0 auto 24px;
+    }
+
+    .progress-ring {
+      transform: rotate(-90deg);
+    }
+
+    .progress-ring-bg {
+      fill: none;
+      stroke: var(--bg-tertiary);
+      stroke-width: 10;
+    }
+
+    .progress-ring-fill {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.3s;
+    }
+
+    .progress-ring-fill.warning {
+      stroke: var(--warning);
+    }
+
+    .progress-ring-fill.danger {
+      stroke: var(--danger);
+    }
+
+    .progress-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .progress-consumed {
+      font-size: 2.25rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .progress-goal {
+      font-size: 0.9375rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .progress-remaining {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .progress-remaining span {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .progress-remaining.over span {
+      color: var(--danger);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    /* Goal Setting */
+    .goal-form {
+      display: flex;
+      gap: 10px;
+    }
+
+    .input {
+      flex: 1;
+      padding: 12px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-size: 0.9375rem;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .input::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 12px 18px;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 12px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-xs);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.2s;
+      font-size: 1rem;
+    }
+
+    .btn-icon:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Add Entry Form */
+    .add-entry-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 100px;
+      gap: 12px;
+    }
+
+    @media (min-width: 900px) {
+      .form-row {
+        grid-template-columns: 1fr 120px;
+      }
+    }
+
+    .form-row-full {
+      grid-template-columns: 1fr;
+    }
+
+    select.input {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 40px;
+    }
+
+    /* Categories */
+    .category-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .category-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      background: var(--bg-tertiary);
+      border-radius: 100px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all 0.2s;
+    }
+
+    .category-tag:hover {
+      background: var(--bg-hover);
+    }
+
+    .category-tag button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1;
+      padding: 0;
+      margin-left: 2px;
+      opacity: 0;
+      transition: opacity 0.2s, color 0.2s;
+    }
+
+    .category-tag:hover button {
+      opacity: 1;
+    }
+
+    .category-tag button:hover {
+      color: var(--danger);
+    }
+
+    .add-category-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .add-category-form .input {
+      padding: 10px 12px;
+      font-size: 0.875rem;
+    }
+
+    .add-category-form .btn {
+      padding: 10px 14px;
+      font-size: 0.8125rem;
+    }
+
+    /* Date Navigation */
+    .date-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .date-nav button {
+      background: var(--bg-tertiary);
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-xs);
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: all 0.2s;
+    }
+
+    .date-nav button:hover:not(:disabled) {
+      background: var(--accent);
+      color: white;
+    }
+
+    .date-nav button:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .date-display {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .date-display.today {
+      color: var(--accent);
+    }
+
+    /* Entry List */
+    .entries-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .entries-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .entries-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .entries-list::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 3px;
+    }
+
+    .entries-list::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    .entry-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      background: var(--bg-tertiary);
+      border-radius: var(--radius-sm);
+      transition: all 0.2s;
+    }
+
+    .entry-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .entry-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-xs);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.125rem;
+      flex-shrink: 0;
+    }
+
+    .entry-details {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .entry-name {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .entry-category {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 500;
+    }
+
+    .entry-calories {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text-primary);
+      margin-right: 4px;
+      flex-shrink: 0;
+    }
+
+    .entry-calories::after {
+      content: ' cal';
+      font-weight: 500;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-muted);
+    }
+
+    .empty-state-icon {
+      font-size: 2.5rem;
+      margin-bottom: 12px;
+      opacity: 0.5;
+    }
+
+    .empty-state-text {
+      font-size: 0.9375rem;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { 
+        opacity: 0; 
+        transform: translateY(8px); 
+      }
+      to { 
+        opacity: 1; 
+        transform: translateY(0); 
+      }
+    }
+
+    .entry-item {
+      animation: fadeIn 0.25s ease;
+    }
+
+    /* Mobile adjustments */
+    @media (max-width: 899px) {
+      .app {
+        padding: 16px;
+      }
+
+      .header {
+        margin-bottom: 24px;
+      }
+
+      .card {
+        padding: 20px;
+      }
+
+      .progress-card {
+        padding: 24px 20px;
+      }
+
+      .progress-ring-container {
+        width: 160px;
+        height: 160px;
+      }
+
+      .progress-consumed {
+        font-size: 2rem;
+      }
+
+      .stats-grid {
+        gap: 8px;
+      }
+
+      .stat-value {
+        font-size: 1.25rem;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .entries-list {
+        max-height: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">🔥</div>
+        <span class="logo-text">Calorie Tracker</span>
+      </div>
+      <button class="theme-toggle" id="themeToggle" title="Toggle theme">☀️</button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Left Column -->
+      <div class="left-column">
+        <!-- Progress Section -->
+        <div class="card progress-card">
+          <div class="progress-ring-container">
+            <svg class="progress-ring" width="180" height="180">
+              <circle class="progress-ring-bg" cx="90" cy="90" r="80"/>
+              <circle class="progress-ring-fill" id="progressRing" cx="90" cy="90" r="80"/>
+            </svg>
+            <div class="progress-text">
+              <div class="progress-consumed" id="consumedCalories">0</div>
+              <div class="progress-goal">of <span id="goalDisplay">2000</span></div>
+            </div>
+          </div>
+          <div class="progress-remaining" id="remainingText">
+            <span id="remainingCalories">2000</span> calories remaining
+          </div>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="stat-value" id="totalEntries">0</div>
+              <div class="stat-label">Entries</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" id="avgPerEntry">0</div>
+              <div class="stat-label">Average</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" id="percentComplete">0%</div>
+              <div class="stat-label">Complete</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Goal Setting -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Daily Goal</div>
+          </div>
+          <div class="goal-form">
+            <input type="number" class="input" id="goalInput" placeholder="Calorie goal" min="500" max="10000">
+            <button class="btn btn-primary" id="setGoalBtn">Update</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div class="right-column">
+        <!-- Add Entry -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Add Entry</div>
+          </div>
+          <form class="add-entry-form" id="addEntryForm">
+            <div class="form-row">
+              <input type="text" class="input" id="foodName" placeholder="What did you eat?" required>
+              <input type="number" class="input" id="foodCalories" placeholder="Calories" min="1" required>
+            </div>
+            <div class="form-row form-row-full">
+              <select class="input" id="foodCategory" required>
+                <option value="">Select category</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Add Entry</button>
+          </form>
+        </div>
+
+        <!-- Categories -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Categories</div>
+            <button class="btn btn-ghost" id="manageCategoriesBtn">+ Add</button>
+          </div>
+          <div class="category-tags" id="categoryTags"></div>
+          <div class="add-category-form" id="addCategoryForm" style="display: none;">
+            <input type="text" class="input" id="newCategoryInput" placeholder="Category name">
+            <button class="btn btn-primary" id="addCategoryBtn">Add</button>
+            <button class="btn btn-secondary" id="cancelCategoryBtn">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Entry Log -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Food Log</div>
+          </div>
+          <div class="date-nav">
+            <button id="prevDay" title="Previous day">←</button>
+            <span class="date-display" id="dateDisplay">Today</span>
+            <button id="nextDay" title="Next day">→</button>
+          </div>
+          <div class="entries-list" id="entriesList">
+            <div class="empty-state">
+              <div class="empty-state-icon">🍽️</div>
+              <div class="empty-state-text">No entries yet</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // State
+    const state = {
+      dailyGoal: 2000,
+      darkMode: false,
+      categories: ['Breakfast', 'Lunch', 'Dinner', 'Snacks'],
+      entries: [],
+      currentDate: new Date().toISOString().split('T')[0]
+    };
+
+    // DOM Elements
+    const elements = {
+      themeToggle: document.getElementById('themeToggle'),
+      progressRing: document.getElementById('progressRing'),
+      consumedCalories: document.getElementById('consumedCalories'),
+      goalDisplay: document.getElementById('goalDisplay'),
+      remainingCalories: document.getElementById('remainingCalories'),
+      remainingText: document.getElementById('remainingText'),
+      totalEntries: document.getElementById('totalEntries'),
+      avgPerEntry: document.getElementById('avgPerEntry'),
+      percentComplete: document.getElementById('percentComplete'),
+      goalInput: document.getElementById('goalInput'),
+      setGoalBtn: document.getElementById('setGoalBtn'),
+      addEntryForm: document.getElementById('addEntryForm'),
+      foodName: document.getElementById('foodName'),
+      foodCalories: document.getElementById('foodCalories'),
+      foodCategory: document.getElementById('foodCategory'),
+      categoryTags: document.getElementById('categoryTags'),
+      manageCategoriesBtn: document.getElementById('manageCategoriesBtn'),
+      addCategoryForm: document.getElementById('addCategoryForm'),
+      newCategoryInput: document.getElementById('newCategoryInput'),
+      addCategoryBtn: document.getElementById('addCategoryBtn'),
+      cancelCategoryBtn: document.getElementById('cancelCategoryBtn'),
+      entriesList: document.getElementById('entriesList'),
+      dateDisplay: document.getElementById('dateDisplay'),
+      prevDay: document.getElementById('prevDay'),
+      nextDay: document.getElementById('nextDay')
+    };
+
+    // Progress Ring Setup
+    const circumference = 2 * Math.PI * 80;
+    elements.progressRing.style.strokeDasharray = `${circumference} ${circumference}`;
+    elements.progressRing.style.strokeDashoffset = circumference;
+
+    // Food icons based on category
+    const categoryIcons = {
+      'Breakfast': '🥣',
+      'Lunch': '🥗',
+      'Dinner': '🍽️',
+      'Snacks': '🍎',
+      'Drinks': '🥤',
+      'Dessert': '🍰',
+      'default': '🍴'
+    };
+
+    // Initialize
+    function init() {
+      loadFromStorage();
+      renderAll();
+      setupEventListeners();
+    }
+
+    // Storage
+    function loadFromStorage() {
+      const saved = localStorage.getItem('calorieTracker');
+      if (saved) {
+        const data = JSON.parse(saved);
+        state.dailyGoal = data.dailyGoal || 2000;
+        state.darkMode = data.darkMode || false;
+        state.categories = data.categories || ['Breakfast', 'Lunch', 'Dinner', 'Snacks'];
+        state.entries = data.entries || [];
+      }
+      
+      if (state.darkMode) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        elements.themeToggle.textContent = '🌙';
+      }
+    }
+
+    function saveToStorage() {
+      localStorage.setItem('calorieTracker', JSON.stringify({
+        dailyGoal: state.dailyGoal,
+        darkMode: state.darkMode,
+        categories: state.categories,
+        entries: state.entries
+      }));
+    }
+
+    // Render Functions
+    function renderAll() {
+      renderProgress();
+      renderCategories();
+      renderCategorySelect();
+      renderEntries();
+      elements.goalInput.value = state.dailyGoal;
+    }
+
+    function renderProgress() {
+      const todayEntries = state.entries.filter(e => e.date === state.currentDate);
+      const consumed = todayEntries.reduce((sum, e) => sum + e.calories, 0);
+      const remaining = state.dailyGoal - consumed;
+      const percent = Math.min((consumed / state.dailyGoal) * 100, 100);
+      const offset = circumference - (percent / 100) * circumference;
+
+      elements.progressRing.style.strokeDashoffset = offset;
+      elements.progressRing.classList.remove('warning', 'danger');
+      
+      if (percent >= 100) {
+        elements.progressRing.classList.add('danger');
+      } else if (percent >= 80) {
+        elements.progressRing.classList.add('warning');
+      }
+
+      elements.consumedCalories.textContent = consumed.toLocaleString();
+      elements.goalDisplay.textContent = state.dailyGoal.toLocaleString();
+      elements.remainingCalories.textContent = Math.abs(remaining).toLocaleString();
+      
+      if (remaining < 0) {
+        elements.remainingText.classList.add('over');
+        elements.remainingText.innerHTML = `<span>${Math.abs(remaining).toLocaleString()}</span> calories over`;
+      } else {
+        elements.remainingText.classList.remove('over');
+        elements.remainingText.innerHTML = `<span>${remaining.toLocaleString()}</span> calories remaining`;
+      }
+
+      // Summary stats
+      elements.totalEntries.textContent = todayEntries.length;
+      elements.avgPerEntry.textContent = todayEntries.length > 0 
+        ? Math.round(consumed / todayEntries.length) 
+        : 0;
+      elements.percentComplete.textContent = Math.round(percent) + '%';
+    }
+
+    function renderCategories() {
+      elements.categoryTags.innerHTML = state.categories.map(cat => `
+        <div class="category-tag">
+          ${categoryIcons[cat] || categoryIcons.default} ${cat}
+          <button onclick="deleteCategory('${cat}')" title="Remove">&times;</button>
+        </div>
+      `).join('');
+    }
+
+    function renderCategorySelect() {
+      elements.foodCategory.innerHTML = `
+        <option value="">Select category</option>
+        ${state.categories.map(cat => `<option value="${cat}">${cat}</option>`).join('')}
+      `;
+    }
+
+    function renderEntries() {
+      const dateEntries = state.entries.filter(e => e.date === state.currentDate);
+      
+      // Update date display
+      const today = new Date().toISOString().split('T')[0];
+      const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+      
+      if (state.currentDate === today) {
+        elements.dateDisplay.textContent = 'Today';
+        elements.dateDisplay.classList.add('today');
+      } else if (state.currentDate === yesterday) {
+        elements.dateDisplay.textContent = 'Yesterday';
+        elements.dateDisplay.classList.remove('today');
+      } else {
+        const date = new Date(state.currentDate + 'T00:00:00');
+        elements.dateDisplay.textContent = date.toLocaleDateString('en-US', { 
+          weekday: 'short', 
+          month: 'short', 
+          day: 'numeric' 
+        });
+        elements.dateDisplay.classList.remove('today');
+      }
+
+      // Disable next button if on today
+      elements.nextDay.disabled = state.currentDate === today;
+
+      if (dateEntries.length === 0) {
+        elements.entriesList.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">🍽️</div>
+            <div class="empty-state-text">No entries for this day</div>
+          </div>
+        `;
+        return;
+      }
+
+      elements.entriesList.innerHTML = dateEntries.map(entry => `
+        <div class="entry-item">
+          <div class="entry-icon">${categoryIcons[entry.category] || categoryIcons.default}</div>
+          <div class="entry-details">
+            <div class="entry-name">${escapeHtml(entry.name)}</div>
+            <div class="entry-category">${escapeHtml(entry.category)}</div>
+          </div>
+          <div class="entry-calories">${entry.calories}</div>
+          <button class="btn-icon" onclick="deleteEntry(${entry.id})" title="Delete">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+            </svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // Event Listeners
+    function setupEventListeners() {
+      // Theme toggle
+      elements.themeToggle.addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        document.documentElement.setAttribute('data-theme', state.darkMode ? 'dark' : '');
+        elements.themeToggle.textContent = state.darkMode ? '🌙' : '☀️';
+        saveToStorage();
+      });
+
+      // Set goal
+      elements.setGoalBtn.addEventListener('click', () => {
+        const goal = parseInt(elements.goalInput.value);
+        if (goal >= 500 && goal <= 10000) {
+          state.dailyGoal = goal;
+          saveToStorage();
+          renderProgress();
+        }
+      });
+
+      elements.goalInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          elements.setGoalBtn.click();
+        }
+      });
+
+      // Add entry
+      elements.addEntryForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entry = {
+          id: Date.now(),
+          name: elements.foodName.value.trim(),
+          calories: parseInt(elements.foodCalories.value),
+          category: elements.foodCategory.value,
+          date: new Date().toISOString().split('T')[0]
+        };
+        state.entries.push(entry);
+        saveToStorage();
+        
+        // Reset to today if adding entry
+        state.currentDate = new Date().toISOString().split('T')[0];
+        
+        renderProgress();
+        renderEntries();
+        elements.addEntryForm.reset();
+      });
+
+      // Category management
+      elements.manageCategoriesBtn.addEventListener('click', () => {
+        elements.addCategoryForm.style.display = 'flex';
+        elements.newCategoryInput.focus();
+      });
+
+      elements.cancelCategoryBtn.addEventListener('click', () => {
+        elements.addCategoryForm.style.display = 'none';
+        elements.newCategoryInput.value = '';
+      });
+
+      elements.addCategoryBtn.addEventListener('click', () => {
+        const name = elements.newCategoryInput.value.trim();
+        if (name && !state.categories.includes(name)) {
+          state.categories.push(name);
+          saveToStorage();
+          renderCategories();
+          renderCategorySelect();
+          elements.newCategoryInput.value = '';
+          elements.addCategoryForm.style.display = 'none';
+        }
+      });
+
+      elements.newCategoryInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          elements.addCategoryBtn.click();
+        }
+      });
+
+      // Date navigation
+      elements.prevDay.addEventListener('click', () => {
+        const date = new Date(state.currentDate + 'T00:00:00');
+        date.setDate(date.getDate() - 1);
+        state.currentDate = date.toISOString().split('T')[0];
+        renderProgress();
+        renderEntries();
+      });
+
+      elements.nextDay.addEventListener('click', () => {
+        const today = new Date().toISOString().split('T')[0];
+        if (state.currentDate !== today) {
+          const date = new Date(state.currentDate + 'T00:00:00');
+          date.setDate(date.getDate() + 1);
+          state.currentDate = date.toISOString().split('T')[0];
+          renderProgress();
+          renderEntries();
+        }
+      });
+    }
+
+    // Actions
+    function deleteEntry(id) {
+      state.entries = state.entries.filter(e => e.id !== id);
+      saveToStorage();
+      renderProgress();
+      renderEntries();
+    }
+
+    function deleteCategory(name) {
+      if (state.categories.length <= 1) {
+        alert('You must have at least one category');
+        return;
+      }
+      state.categories = state.categories.filter(c => c !== name);
+      saveToStorage();
+      renderCategories();
+      renderCategorySelect();
+    }
+
+    // Utility
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Start the app
+    init();
+  </script>
+</body>
+</html>
